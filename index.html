@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quête des Stands – Point Animations</title>
+<style>
+body{
+  font-family:Arial,sans-serif;
+  background:radial-gradient(circle at top,#2a0033,#0b0010);
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+.box{
+  max-width:420px;
+  margin:auto;
+  background:rgba(0,0,0,0.65);
+  padding:22px;
+  border-radius:18px;
+  box-shadow:0 0 25px rgba(255,95,210,0.25);
+}
+h1,h2{
+  color:#ff5fd2;
+  text-shadow:0 0 8px rgba(255,95,210,0.6);
+}
+.stand-image{
+  width:100%;
+  max-width:360px;
+  margin:15px auto;
+  border-radius:14px;
+  box-shadow:0 0 20px rgba(255,95,210,0.35);
+}
+input{
+  width:80%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:20px;
+  border:none;
+  text-align:center;
+}
+button{
+  margin-top:14px;
+  padding:12px 22px;
+  background:linear-gradient(135deg,#ff5fd2,#b84dff);
+  border:none;
+  border-radius:30px;
+  font-weight:bold;
+  color:black;
+  cursor:pointer;
+}
+button:hover{ transform:scale(1.05); }
+.success{ color:#6bffb0; margin-top:12px; }
+.error{ color:#ff6b6b; margin-top:12px; }
+.mission-complete{
+  font-size:28px;
+  font-weight:bold;
+  color:#6bffb0;
+  text-shadow:0 0 8px #6bffb0,0 0 16px #6bffb0,0 0 24px #6bffb0;
+  animation:pulse 1.2s infinite alternate;
+  margin-top:20px;
+}
+@keyframes pulse{
+  from{transform:scale(1);opacity:0.7;}
+  to{transform:scale(1.08);opacity:1;}
+}
+</style>
+</head>
+<body>
+<div class="box">
+<h1 id="title">Quête des Stands</h1>
+<div id="content"></div>
+</div>
+<script>
+/* ========================= RESET CACHÉ ========================= */
+const title = document.getElementById("title");
+let pressTimer;
+title.addEventListener("mousedown",startReset);
+title.addEventListener("touchstart",startReset);
+title.addEventListener("mouseup",cancelReset);
+title.addEventListener("mouseleave",cancelReset);
+title.addEventListener("touchend",cancelReset);
+function startReset(){
+  pressTimer=setTimeout(()=>{
+    localStorage.removeItem("progress");
+    localStorage.removeItem("startTime");
+    alert("Progression réinitialisée");
+    location.reload();
+  },3000);
+}
+function cancelReset(){ clearTimeout(pressTimer); }
+
+/* ========================= TIMER MIN 10 MIN ========================= */
+const MIN_TIME = 10 * 60 * 1000;
+let startTime = localStorage.getItem("startTime");
+if(!startTime){
+  startTime = Date.now();
+  localStorage.setItem("startTime",startTime);
+}else{
+  startTime = parseInt(startTime);
+}
+
+/* ========================= IMAGE ACCUEIL ========================= */
+const presentationImage="images/presentation.png";
+
+/* ========================= STANDS ========================= */
+const stands=[
+{ title:"Point Animations", text:"🎤✨ Joue à la Quête des Stands ! ✨🎤\n\nPars explorer les stands et réponds à leurs énigmes." },
+{ title:"Stand H228 – Ludo Collection", question:"Quel est le thème de l'exposition Ludo Collection ?", answers:["harry potter","Harry Potter", "Harry potter", "HARRY POTTER"] },
+{ title:"Stand F028 – Lyost", question:"Quel a été le dernier gros événement Esport organisé à Marseille ?", answers:["ascension","Ascension", "ASCENSION"] },
+{ title:"Stand E139 – DT Workshop", question:"Quel est le nom de l'artiste avec qui j'ai travaillé à mon lancement de carrière de Designer Papier ?", answers:["orelsan","Orelsan", "ORELSAN"] },
+{ title:"Stand D027 – 2 Lives", question:"Dans quel jeu Nintendo le personnage Mario est-il apparu pour la première fois ?", answers:["Donkey Kong","Donkey kong","donkey kong", "DONKEY KONG"] },
+{ title:"Stand L172 – Pimp Ton Perso", question:"Comment s'appelle le personnage principal de l'histoire exquis du stand Pimp Ton Perso ?", answers:["Saturnin"] },
+{ title:"Stand B030 – Aoi Sora Cosplay", question:"Quelles sont les 2 activités proposées sur le stand Aoi Sora Cosplay à Japan Expo Marseille ?", answers:["Réparation et Roleplay", "Réparation et roleplay", "réparation et roleplay", "reparation et roleplay", "REPARATION ET ROLEPLAY", "RÉPARATION ET ROLEPLAY"] },
+{ title:"Stand B022 – A bord de la poudrière", question:"Comment s'appelle le couvre-chef souvent porté par les pirates ?", answers:["tricorne", "Tricorne", "TRICORNE", "un tricorne", "Un tricorne", "le tricorne", "Le tricorne"] },
+{ title:"Stand G027 – Tekken Marseille", question:"Qui est le personnage le plus attendu de la prochaine saison ?", answers:["Kunimitsu","kunimitsu", "Kunimitsu"] },
+{ title:"Stand L160 – Star Hill Team", question:"Comment s'appelle la matière principale utilisée pour faire un diorama ?", answers:["Polystyrène extrudé", "polystyrène extrudé", "Polystyrene extrudé", "POLYSTIRÈNE EXTRUDÉ", "polystirene extrude"] },
+{ title:"Stand J166 – Celicel21", question:"Quel design emblématique est le plus demandé pour un maquillage artistique sur le stand de Celicel 21 lors de Japan Expo ?", answers:["Haku", "haku", "Haku du Voyage de Chihiro", "haku du Voyage de Chihiro", "haku du voyage de chihiro"] },
+{ title:"Stand F038 – Nintendo League", question:"Combien de bornes de jeu sont mises à disposition sur le stand Nintendo League ?", answers:["8 bornes","8","Huit", "huit", "huit bornes", "Huit bornes", "8 borne", "Huit borne", "huit borne"] },
+{ title:"Stand G033 – France Esport Sud", question:"Combien de français ont regardé de l'esport cette année ?", answers:["4.8 millions","4,8 millions","4.8 million","4.8 Million", "4.8 Millions", "4,8 Million", "4.8 Millions"] }
+];
+
+/* ========================= SAUVEGARDE ========================= */
+let progress=parseInt(localStorage.getItem("progress"))||0;
+let current=progress;
+const content=document.getElementById("content");
+
+/* ========================= NORMALISATION ========================= */
+function normalize(text){
+return text.toLowerCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.trim();
+}
+
+/* ========================= RENDER ========================= */
+function render(){
+if(current>=stands.length){
+  const elapsed = Date.now() - startTime;
+  if(elapsed < MIN_TIME){
+    const remaining = Math.ceil((MIN_TIME - elapsed)/60000);
+    content.innerHTML = `
+<p class="error">
+    ⛔ On ne la fait pas à Chibi Dino, pris la main dans le sac petit tricheur ! 😈<br><br>
+    Retourne au Point Animations pour recommencer.<br>
+</p>
+<img src="images/holmes.png" class="stand-image">
+`;
+    return;
+  }
+  content.innerHTML=`
+<div class="mission-complete">
+  MISSION COMPLETE
+</div>
+<p class="success">
+  🎉 Bravo !<br><br>
+  Présente cet écran au staff du Point Animations.
+</p>`;
+  return;
+}
+const stand=stands[current];
+if(!stand.question){
+content.innerHTML=`
+<h2>${stand.title}</h2>
+<img src="${presentationImage}" class="stand-image">
+<p>${stand.text.replace(/\n/g,"<br>")}</p>
+<button onclick="next()">Commencer</button>`;
+return;
+}
+content.innerHTML=`
+<h2>${stand.title}</h2>
+<p>${stand.question}</p>
+<input id="answer" placeholder="Ta réponse">
+<br>
+<button onclick="check()">Valider</button>
+<div id="message"></div>`;
+}
+
+/* ========================= CHECK ========================= */
+function check(){
+const answer=document.getElementById("answer");
+const message=document.getElementById("message");
+const user=normalize(answer.value);
+const validAnswers=stands[current].answers.map(a=>normalize(a));
+const ok=validAnswers.some(a=>user.includes(a));
+if(ok){
+progress=current+1;
+localStorage.setItem("progress",progress);
+message.innerHTML=`
+<p class="success">Bonne réponse !</p>
+<button onclick="next()">Continuer ➜</button>`;
+}else{
+message.innerHTML=`<p class="error">Mauvaise réponse, observe bien le stand 👀</p>`;
+}
+}
+
+/* ========================= NEXT ========================= */
+function next(){
+current++;
+render();
+}
+
+/* ========================= START ========================= */
+render();
+</script>
+</body>
+
+</html>
