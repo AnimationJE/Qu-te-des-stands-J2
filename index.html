@@ -103,21 +103,25 @@ if(!startTime){
 /* ========================= IMAGE ACCUEIL ========================= */
 const presentationImage="images/presentation.png";
 
+J2 : 
 /* ========================= STANDS ========================= */
+
 const stands=[
+
 { title:"Point Animations", text:"🎤✨ Joue à la Quête des Stands ! ✨🎤\n\nPars explorer les stands et réponds à leurs énigmes." },
-{ title:"Stand H228 – Ludo Collection", question:"Quel est le thème de l'exposition Ludo Collection ?", answers:["harry potter","Harry Potter", "Harry potter", "HARRY POTTER"] },
-{ title:"Stand F028 – Lyost", question:"Quel a été le dernier gros événement Esport organisé à Marseille ?", answers:["ascension","Ascension", "ASCENSION"] },
-{ title:"Stand E139 – DT Workshop", question:"Quel est le nom de l'artiste avec qui j'ai travaillé à mon lancement de carrière de Designer Papier ?", answers:["orelsan","Orelsan", "ORELSAN"] },
-{ title:"Stand D027 – 2 Lives", question:"Dans quel jeu Nintendo le personnage Mario est-il apparu pour la première fois ?", answers:["Donkey Kong","Donkey kong","donkey kong", "DONKEY KONG"] },
-{ title:"Stand L172 – Pimp Ton Perso", question:"Comment s'appelle le personnage principal de l'histoire exquis du stand Pimp Ton Perso ?", answers:["Saturnin"] },
-{ title:"Stand B030 – Aoi Sora Cosplay", question:"Quelles sont les 2 activités proposées sur le stand Aoi Sora Cosplay à Japan Expo Marseille ?", answers:["Réparation et Roleplay", "Réparation et roleplay", "réparation et roleplay", "reparation et roleplay", "REPARATION ET ROLEPLAY", "RÉPARATION ET ROLEPLAY"] },
-{ title:"Stand B022 – A bord de la poudrière", question:"Comment s'appelle le couvre-chef souvent porté par les pirates ?", answers:["tricorne", "Tricorne", "TRICORNE", "un tricorne", "Un tricorne", "le tricorne", "Le tricorne"] },
-{ title:"Stand G027 – Tekken Marseille", question:"Qui est le personnage le plus attendu de la prochaine saison ?", answers:["Kunimitsu","kunimitsu", "Kunimitsu"] },
-{ title:"Stand L160 – Star Hill Team", question:"Comment s'appelle la matière principale utilisée pour faire un diorama ?", answers:["Polystyrène extrudé", "polystyrène extrudé", "Polystyrene extrudé", "POLYSTIRÈNE EXTRUDÉ", "polystirene extrude"] },
-{ title:"Stand J166 – Celicel21", question:"Quel design emblématique est le plus demandé pour un maquillage artistique sur le stand de Celicel 21 lors de Japan Expo ?", answers:["Haku", "haku", "Haku du Voyage de Chihiro", "haku du Voyage de Chihiro", "haku du voyage de chihiro"] },
-{ title:"Stand F038 – Nintendo League", question:"Combien de bornes de jeu sont mises à disposition sur le stand Nintendo League ?", answers:["8 bornes","8","Huit", "huit", "huit bornes", "Huit bornes", "8 borne", "Huit borne", "huit borne"] },
-{ title:"Stand G033 – France Esport Sud", question:"Combien de français ont regardé de l'esport cette année ?", answers:["4.8 millions","4,8 millions","4.8 million","4.8 Million", "4.8 Millions", "4,8 Million", "4.8 Millions"] }
+{ title:"Stand H228 – Ludo Collection", question:"Quel est le thème de l'exposition Ludo Collection ?", answers:["harry potter"] },
+{ title:"Stand F028 – Lyost", question:"Quel a été le dernier gros événement Esport organisé à Marseille ?", answers:["ascension"] },
+{ title:"Stand E139 – DT Workshop", question:"Quel est le nom de l'artiste avec qui j'ai travaillé à mon lancement de carrière de Designer Papier ?", answers:["orelsan"] },
+{ title:"Stand D027 – 2 Lives", question:"Dans quel jeu Nintendo le personnage Mario est-il apparu pour la première fois ?", answers:["donkey kong"] },
+{ title:"Stand L172 – Pimp Ton Perso", question:"Comment s'appelle le personnage principal de l'histoire exquis du stand Pimp Ton Perso ?", answers:["saturnin"] },
+{ title:"Stand B030 – Aoi Sora Cosplay", question:"Quelles sont les 2 activités proposées sur le stand Aoi Sora Cosplay à Japan Expo Marseille ?", answers:["réparation et roleplay"] },
+{ title:"Stand B022 – A bord de la poudrière", question:"Comment s'appelle le couvre-chef souvent porté par les pirates ?", answers:["tricorne"] },
+{ title:"Stand G027 – Tekken Marseille", question:"Qui est le personnage le plus attendu de la prochaine saison ?", answers:["kunimitsu"] },
+{ title:"Stand L160 – Star Hill Team", question:"Comment s'appelle la matière principale utilisée pour faire un diorama ?", answers:["polystyrène extrudé"] },
+{ title:"Stand J166 – Celicel21", question:"Quel design emblématique est le plus demandé pour un maquillage artistique sur le stand de Celicel 21 lors de Japan Expo ?", answers:["haku"] },
+{ title:"Stand F038 – Nintendo League", question:"Combien de bornes de jeu sont mises à disposition sur le stand Nintendo League ?", answers:["8 bornes","huit bornes"] },
+{ title:"Stand G033 – France Esport Sud", question:"Combien de français ont regardé de l'esport cette année ?", answers:["4.8 millions"] }
+
 ];
 
 /* ========================= SAUVEGARDE ========================= */
@@ -127,10 +131,33 @@ const content=document.getElementById("content");
 
 /* ========================= NORMALISATION ========================= */
 function normalize(text){
-return text.toLowerCase()
+return text
+.toLowerCase()
 .normalize("NFD")
-.replace(/[\u0300-\u036f]/g,"")
+.replace(/[\u0300-\u036f]/g,"") // retire accents
+.replace(/[^a-z0-9\s]/g,"") // retire ponctuation
+.replace(/\s+/g," ") // espaces multiples
 .trim();
+}
+function levenshtein(a, b) {
+const matrix = [];
+for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+for (let i = 1; i <= b.length; i++) {
+  for (let j = 1; j <= a.length; j++) {
+    if (b[i - 1] === a[j - 1]) {
+      matrix[i][j] = matrix[i - 1][j - 1];
+    } else {
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j - 1] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j] + 1
+      );
+    }
+  }
+}
+return matrix[b.length][a.length];
 }
 
 /* ========================= RENDER ========================= */
@@ -177,12 +204,28 @@ content.innerHTML=`
 }
 
 /* ========================= CHECK ========================= */
+
 function check(){
 const answer=document.getElementById("answer");
 const message=document.getElementById("message");
 const user=normalize(answer.value);
+  
+if(!user){
+  message.innerHTML=`<p class="error">Entre une réponse 😉</p>`;
+  return;
+}
 const validAnswers=stands[current].answers.map(a=>normalize(a));
-const ok=validAnswers.some(a=>user.includes(a));
+
+const ok=validAnswers.some(a=>{
+  // égalité
+  if(user === a) return true;
+  // contient
+  if(user.includes(a)) return true;
+  // tolérance fautes (max 2 caractères d'erreur)
+ if(levenshtein(user,a) <= Math.max(1, Math.floor(a.length * 0.3))) return true;
+  return false;
+});
+
 if(ok){
 progress=current+1;
 localStorage.setItem("progress",progress);
@@ -193,7 +236,7 @@ message.innerHTML=`
 message.innerHTML=`<p class="error">Mauvaise réponse, observe bien le stand 👀</p>`;
 }
 }
-
+  
 /* ========================= NEXT ========================= */
 function next(){
 current++;
@@ -206,3 +249,10 @@ render();
 </body>
 
 </html>
+
+
+
+
+
+
+
